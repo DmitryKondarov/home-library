@@ -34,6 +34,11 @@ const {pathToFileURL} = require('node:url');
     assert.equal(new Set(original.map(b=>b.id)).size,4);
     assert.equal(original[3].title,'Обломов');
     assert.equal(await rows.count(),4);
+    for (const [index,book] of original.entries()) {
+      assert.match(book.id,/^[0-9a-f]{32}$/);
+      const visible = await rows.nth(index).innerText();
+      for (const field of ['title','author','genre','year']) assert(visible.includes(String(book[field])));
+    }
     console.log('T02 OK — добавление, обрезка пробелов, разные ID');
     const shot = async name => { if(process.env.SHOTS) await p.screenshot({path:path.join(process.env.SHOTS,name+'.png'),fullPage:true}); };
     await shot('shelf');
@@ -62,12 +67,17 @@ const {pathToFileURL} = require('node:url');
     await add('   ','Автор','Роман','2020');
     assert(await p.isVisible('#editor .error'));
     await input('title','Тест');
+    for (const name of ['author','genre']) {
+      await input(name,'  '); await submit();
+      assert(await p.isVisible('#editor .error')); assert.equal(await raw(),saved);
+      await input(name,'Тест');
+    }
     for(const val of ['','0','-1','1.2','2e3','abc','12345',String(new Date().getFullYear()+1)]) {
       await input('year',val);await submit();
       assert(await p.isVisible('#editor .error'));assert.equal(await raw(),saved);
     }
     await click('#editor .cancel');
-    console.log('T07 OK — пустое название и 8 ошибочных значений года');
+    console.log('T07 OK — пустые обязательные поля и 8 ошибочных значений года');
     await p.setViewportSize({width:360,height:740});
     await add('<b>Заголовок</b>','Автор','Жанр','1');
     assert.equal(await p.locator('article b').count(),0);
