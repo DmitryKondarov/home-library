@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Домашняя библиотека</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <svg viewBox="0 0 42 38" width="42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M3 5h7v28H3zM14 2h7v31h-7zM24 7l7-2 8 26-7 2zM3 11h7M14 26h7M30 26l7-2"/>
+    </svg>
+    Домашняя библиотека
+  </div></header>
+  <main class="wrap">
+    <div class="bar heading"><h1>Мои книги</h1>
+      <button id="add" type="button"><span aria-hidden="true">＋</span> Добавить книгу</button>
+    </div>
+    <div class="search">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="query" type="search" placeholder="Поиск по названию или автору" aria-label="Поиск по названию или автору">
+    </div>
+    <div class="bar info"><output id="count"></output><button type="button" class="link" id="clear" hidden>Сбросить поиск</button></div>
+    <p id="issue" role="alert"></p>
+    <section id="catalog" aria-label="Каталог"></section>
+    <div id="empty" hidden><h2></h2><p></p></div>
+    <footer>Каталог хранится только в этом браузере. Очистка данных сайта удалит записи.</footer>
+    <noscript>Для работы каталога включите JavaScript.</noscript>
+  </main>
+  <template id="card">
+    <article>
+      <div class="cover" aria-hidden="true"></div>
+      <div class="details"><h2></h2><p></p><small></small></div>
+      <div class="actions"><button class="link edit">Изменить</button><button class="link remove">Удалить</button></div>
+    </article>
+  </template>
+  <dialog id="editor" aria-labelledby="heading">
+    <form novalidate>
+      <h2 id="heading"></h2>
+      <label>Название<input name="title" maxlength="150" required autofocus></label>
+      <label>Автор<input name="author" maxlength="100" required></label>
+      <label>Жанр<input name="genre" maxlength="60" required></label>
+      <label>Год издания<input name="year" inputmode="numeric" required></label>
+      <p class="error" role="alert"></p>
+      <div class="bar"><button class="link cancel" type="button">Отмена</button><button>Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="deletion" aria-labelledby="question">
+    <h2 id="question">Удалить книгу?</h2>
+    <p id="target"></p><p>Восстановить запись будет нельзя.</p>
+    <p class="error" role="alert"></p>
+    <div class="bar"><button class="link cancel" autofocus>Отмена</button><button id="confirm">Удалить</button></div>
+  </dialog>
+</body>
+</html>
