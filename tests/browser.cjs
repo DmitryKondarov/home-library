@@ -7,7 +7,8 @@ const {pathToFileURL} = require('node:url');
   const browser = await chromium.launch({channel:process.env.BROWSER || 'chrome'});
   try {
     const p = await browser.newPage({viewport:{width:1190,height:840}});
-    p.setDefaultTimeout(4000);
+    const onPages = process.argv.includes('--pages');
+    p.setDefaultTimeout(onPages ? 20000 : 4000);
     const errors = [];
     p.on('pageerror', e => errors.push(e.message));
     const key = 'home-library.v1';
@@ -22,8 +23,10 @@ const {pathToFileURL} = require('node:url');
       for (const [k,v] of Object.entries({title:t,author:a,genre:g,year:y})) await input(k,v);
       await submit();
     }
-    await p.goto(pathToFileURL(path.resolve('index.html')).href);
-    console.log(await p.title(),browser.version(),process.platform,'file:');
+    const url = onPages ? 'https://dmitrykondarov.github.io/home-library/' :
+      pathToFileURL(path.resolve('index.html')).href;
+    await p.goto(url);
+    console.log(await p.title(),browser.version(),process.platform,onPages ? p.url() : 'file:');
     assert(await p.isVisible('#empty')); assert.equal(await raw(),null);
     console.log('T01 OK — пустой каталог');
     await add(' Обломов ','Иван Гончаров','Роман','1859');

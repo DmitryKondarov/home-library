@@ -1,5 +1,7 @@
 # Домашняя библиотека
 
+**[Открыть каталог на GitHub Pages](https://dmitrykondarov.github.io/home-library/)**
+
 Проект № 7 «Подготовка и публикация документации в рамках концепции „Документация как код“». Группа ТРПО23-1. Период по заданию 20.11–24.12.2026. **Версия 1.0.0**, издание программы 01.
 
 ## Запуск
@@ -54,9 +56,12 @@ $env:SOFFICE = "C:\Program Files\LibreOffice\program\soffice.com"
 npm install --no-save --package-lock=false playwright@1.62.1
 node tests/browser.cjs
 node tests/subpath.cjs
+node tests/browser.cjs --pages
 ```
 
 Сценарий запускает отдельный браузерный контекст. Он не меняет каталог рабочего профиля. При успешном завершении код возврата равен нулю. Для проверки в Edge можно перед запуском задать `$env:BROWSER = "msedge"`.
+
+С параметром `--pages` сценарий проверяет опубликованный сайт по HTTPS. [Протокол испытаний в Chrome и Edge](tests/pages.txt) содержит результаты всех 11 сценариев для каждого браузера.
 
 ## Публикация
 
@@ -77,17 +82,4 @@ git ls-remote origin refs/heads/main
 
 Проверьте, что origin указывает на https://github.com/DmitryKondarov/home-library.git, а после отправки оба хеша совпадают. В [настройках Pages](https://github.com/DmitryKondarov/home-library/settings/pages) выберите **Deploy from a branch**, ветку **main**, папку **/ (root)** и сохраните выбор. См. [инструкцию GitHub](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
-После успешной сборки Pages откройте [ожидаемый адрес сайта](https://dmitrykondarov.github.io/home-library/) и повторите пример запуска. Документы доступны по ссылкам README на GitHub. Адрес приведён для проверки после публикации.
-
-Если используется ZIP без каталога .git, распакуйте его и из каталога, содержащего папку home-library, создайте новый клон. Перед копированием проверьте, что удалённая ветка всё ещё содержит только исходный README.
-
-```powershell
-git clone https://github.com/DmitryKondarov/home-library.git home-library-publish
-if ($LASTEXITCODE -ne 0) { throw 'Клон не создан' }
-if ((git -C home-library-publish rev-parse HEAD) -ne 'd046dede519a9d3d4c26d40eb02d265a34d8f95f') { throw 'Проверьте новые изменения на GitHub' }
-Get-ChildItem -LiteralPath .\home-library -Force | Where-Object Name -ne '.git' | Copy-Item -Destination .\home-library-publish -Recurse -Force
-Set-Location .\home-library-publish
-git add .
-git commit -m "Домашняя библиотека 1.0.0 и комплект ЕСПД"
-git push -u origin main
-```
+После отправки проверьте [последнюю сборку](https://github.com/DmitryKondarov/home-library/actions) и повторите тест с параметром `--pages`. Для новой рабочей копии с историей изменений выполните `git clone https://github.com/DmitryKondarov/home-library.git`.
